@@ -1,0 +1,120 @@
+<!-- templates/index.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        form {
+            margin-bottom: 25px;
+        }
+
+        input {
+            padding: 8px;
+            margin-right: 10px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Contact Manager</h1>
+
+    <h2>Add Contact</h2>
+
+    <form action="/add" method="POST">
+        <input
+            type="text"
+            name="first_name"
+            placeholder="First Name"
+            required
+        >
+
+        <input
+            type="text"
+            name="last_name"
+            placeholder="Last Name"
+            required
+        >
+
+        <input
+            type="date"
+            name="dob"
+            required
+        >
+
+        <button type="submit">Add Contact</button>
+    </form>
+
+    <h2>Existing Contacts</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ContactID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>DOB</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for contact in contacts %}
+            <tr>
+                <td>{{ contact[0] }}</td>
+                <td>{{ contact[1] }}</td>
+                <td>{{ contact[2] }}</td>
+                <td>{{ contact[3] }}</td>
+
+                <td>
+                    <form
+                        action="/delete/{{ contact[0] }}"
+                        method="POST"
+                        style="display:inline;"
+                    >
+                        <button type="submit">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
