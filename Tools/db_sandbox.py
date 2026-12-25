@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 import pg8000
 import os
 
-from app import app, register_user, login_user, remove_user
+from app import app, register_user, login_user, remove_user, add_custom_item, add_custom_unit, add_pivot_items_units
 
 # Load environment variables from .env file
 load_dotenv()
@@ -32,10 +32,10 @@ try:
     cursor = connection_primary.cursor()
 
     with app.test_request_context():
-        login_user("fakeuser1")
-        remove_user("David")
-        remove_user("fakeuser1")
-        print("reakpoint")
+        print("breakpoint")
+        login_user("fakeuser2")
+        add_custom_unit("custom_unit_1")
+        add_pivot_items_units(2,1)
 
     cursor.close()
     connection_primary.close()
