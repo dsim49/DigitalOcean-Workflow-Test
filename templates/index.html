@@ -51,70 +51,7 @@
 </head>
 <body>
 
-    <h1>Contact Manager</h1>
-
-    <h2>Add Contact</h2>
-
-    <form action="/add" method="POST">
-        <input
-            type="text"
-            name="first_name"
-            placeholder="First Name"
-            required
-        >
-
-        <input
-            type="text"
-            name="last_name"
-            placeholder="Last Name"
-            required
-        >
-
-        <input
-            type="date"
-            name="dob"
-            required
-        >
-
-        <button type="submit">Add Contact</button>
-    </form>
-
-    <h2>Existing Contacts</h2>
-
-    <table>
-        <thead>
-            <tr>
-                <th>ContactID</th>
-                <th>First Name</th>
-                <th>Last Name</th>
-                <th>DOB</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for contact in contacts %}
-            <tr>
-                <td>{{ contact[0] }}</td>
-                <td>{{ contact[1] }}</td>
-                <td>{{ contact[2] }}</td>
-                <td>{{ contact[3] }}</td>
-
-                <td>
-                    <form
-                        action="/delete/{{ contact[0] }}"
-                        method="POST"
-                        style="display:inline;"
-                    >
-                        <button type="submit">
-                            Delete
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    
 
 </body>
 </html>

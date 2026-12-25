@@ -1,6 +1,6 @@
 # app.py
 
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from dotenv import load_dotenv
 import pg8000
 import os
@@ -8,6 +8,8 @@ import os
 load_dotenv()
 
 app = Flask(__name__)
+# Required for session to work; load this from your .env file in production
+app.secret_key = os.environ.get("SECRET_KEY", "dev-fallback-key")
 
 DB_HOST = os.getenv("DB_HOST")
 DB_PORT = os.getenv("DB_PORT")
@@ -84,6 +86,99 @@ def delete_contact(contact_id):
 
     return redirect(url_for("index"))
 
+# [18] register new user
+# user input: username, email (optional)
+# add to users database: username, email
+# handle db errors
+# return
+def register_user(username, email=None):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            INSERT INTO users (username, email)
+            VALUES (%s, %s)
+        """, (username, email))
+        conn.commit()
+    except Exception as e:
+        print(f"Error in register_user: {e}")
+        conn.rollback()
+    finally:
+        cur.close()
+        conn.close()
+
+# [19] login user
+# purpose: establish who the user says they are. only if the username exists.
+# user input: username
+# check the database for the username.
+# (if the username is in the db) set session["username"] to the username
+# (else) do nothing
+# return
+def login_user(username):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT id FROM users WHERE username = %s
+        """, (username,))
+        result = cur.fetchone()
+        if result:
+            session["user_id"] = result[0] # store the user ID in the session
+            print(f"User {username} logged in.")
+        else:
+            print(f"Username {username} does not exist.")
+    except Exception as e:
+        print(f"Error in login_user: {e}")
+    finally:
+        cur.close()
+        conn.close()
+
+# [20] remove user
+# (this function modifies the database, do standard connection and cursor open and close)
+# user input: username
+# check the database for the username
+# (if the username is in the db) remove user row from the db
+# (else) do nothing
+# handle db errors
+# return
+def remove_user(username):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT EXISTS (
+                SELECT 1 
+                FROM users 
+                WHERE username = %s
+            );
+
+        """, (username,))
+        result = cur.fetchone()
+    except Exception as e:
+            print(f"Error in remove_user: {e}")
+            conn.rollback()
+
+    if result[0]:
+        try:
+            cur.execute("""
+                DELETE FROM users WHERE username = %s
+            """, (username,))
+            conn.commit()
+            print(f"User {username} removed.")
+        except Exception as e:
+            print(f"Error in remove_user: {e}")
+            conn.rollback()
+    else:
+        print(f'User {username} not found, doing nothing...')
+    
+    cur.close()
+    conn.close()
+
+def create_app():
+    return app
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

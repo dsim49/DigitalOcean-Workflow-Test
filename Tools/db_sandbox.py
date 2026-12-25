@@ -1,8 +1,11 @@
-# connect_to_db.py
+# db_sandbox.py
 
-import pg8000
+from flask import Flask, render_template, request, redirect, url_for, session
 from dotenv import load_dotenv
+import pg8000
 import os
+
+from app import app, register_user, login_user, remove_user
 
 # Load environment variables from .env file
 load_dotenv()
@@ -26,48 +29,16 @@ try:
     )
     print("Connection successful to primary!")
 
-    # # Connect to the databases
-    # connection_secondary = pg8000.connect(
-    #     host=DB_HOST,
-    #     database=SECONDARY_DB_NAME,
-    #     user=DB_USER,
-    #     password=DB_PASSWORD,
-    #     port=DB_PORT
-    # )
-    # print("Connection successful to secondary!")
-
-    # Query the primary database
     cursor = connection_primary.cursor()
-    query = "SELECT * FROM contacts;"
-    cursor.execute(query)
-    records = cursor.fetchall()
 
-    # Print the results
-    print("Contacts:")
-    for record in records:
-        print(record)
-    
-    breakpoint()
-    
+    with app.test_request_context():
+        login_user("fakeuser1")
+        remove_user("David")
+        remove_user("fakeuser1")
+        print("reakpoint")
+
     cursor.close()
-    
-    # # Query the secondary database
-    # cursor = connection_secondary.cursor()
-    # query = "SELECT * FROM contacts;"
-    # cursor.execute(query)
-    # records = cursor.fetchall()
-
-    # # Print the results
-    # print("Contacts:")
-    # for record in records:
-    #     print(record)
-    
-    
-    # cursor.close()
-
-    # Close the connections
     connection_primary.close()
-    # connection_secondary.close()
 
 except Exception as e:
     print("An error occurred:", e)
