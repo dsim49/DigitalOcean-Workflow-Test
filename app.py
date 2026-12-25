@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 import pg8000
 import os
 
+from dbchecks import DBChecks as dc
+
 load_dotenv()
 
 app = Flask(__name__)
@@ -95,8 +97,7 @@ def delete_contact(contact_id):
 # handle db errors
 # return
 def add_custom_item(item_name):
-    if not (session.get("user_id") and session.get("user_id") > 0):
-        print("No user logged in, cannot add custom user item!")
+    if not dc.check_if_user_logged_in():
         return
 
     conn = get_connection()
@@ -124,8 +125,7 @@ def add_custom_item(item_name):
 # handle db errors
 # return
 def add_custom_unit(unit_name):
-    if not (session.get("user_id") and session.get("user_id") > 0):
-        print("No user logged in, cannot add custom user unit!")
+    if not dc.check_if_user_logged_in():
         return
 
     conn = get_connection()
@@ -145,56 +145,25 @@ def add_custom_unit(unit_name):
         conn.close()
 
 def add_pivot_items_units(item_ref, unit_ref):
-    if not (session.get("user_id") and session.get("user_id") > 0):
-        print("No user logged in, cannot add custom user item!")
+    if not dc.check_if_user_logged_in():
         return
 
     conn = get_connection()
     cur = conn.cursor()
 
-    # get the user id for "everyone"
-    try:
-        cur.execute("""
-            SELECT id 
-            FROM users 
-            WHERE username = 'everyone';
-        """)
-        everyone_user_id = int(cur.fetchone()[0])
-    except Exception as e:
-            print(f"Error in remove_user: {e}")
-            conn.rollback()
+    everyone_user_id = dc.get_everyone_user_id(cur, conn)
+    if everyone_user_id is None:
+        print("Everyone user ID not found!")
+        return
+    if not dc.check_if_db_exists(cur, conn, "items"):
+        return
+    if not dc.check_if_db_exists(cur, conn, "units"):
+        return
 
-    # make sure item_ref is in the items
-    try:
-        cur.execute("""
-            SELECT id 
-            FROM items 
-            WHERE ( user_id = %s )
-            or ( user_id = %s )
-        """, (session["user_id"], everyone_user_id))
-        valid_item_ids = cur.fetchall()
-        if item_ref not in [e[0] for e in valid_item_ids]:
-            print(f"Item ref {item_ref} not accessible!")
-            return
-    except Exception as e:
-        print(f"Error in remove_user: {e}")
-        conn.rollback()
-
-    # make sure unit_ref is in the items
-    try:
-        cur.execute("""
-            SELECT id 
-            FROM units 
-            WHERE ( user_id = %s )
-            or ( user_id = %s )
-        """, (session["user_id"], everyone_user_id))
-        valid_unit_ids = cur.fetchall()
-        if unit_ref not in [e[0] for e in valid_item_ids]:
-            print(f"Unit ref {unit_ref} not accessible!")
-            return
-    except Exception as e:
-        print(f"Error in remove_user: {e}")
-        conn.rollback()
+    if not dc.check_row_id_accessible_to_user(cur, conn, item_ref, "items"):
+        return
+    if not dc.check_row_id_accessible_to_user(cur, conn, unit_ref, "units"):
+        return
 
     # add the thing
     try:
