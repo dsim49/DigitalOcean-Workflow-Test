@@ -165,6 +165,20 @@ def add_pivot_items_units(item_ref, unit_ref):
     if not dc.check_row_id_accessible_to_user(cur, conn, unit_ref, "units"):
         return
 
+    # make sure the "everyone" user has not already added this item-unit combination
+    try:
+        cur.execute("""
+            SELECT 1
+            FROM items_units_pivot
+            WHERE user_id = %s AND item_ref = %s AND unit_ref = %s
+        """, (everyone_user_id, item_ref, unit_ref))
+        if cur.fetchone():
+            print("Everyone user has already added this item-unit combination!")
+            return
+    except Exception as e:
+        print(f"Error in add_pivot_items_units: {e}")
+        conn.rollback()
+
     # add the thing
     try:
         cur.execute("""

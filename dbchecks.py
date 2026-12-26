@@ -3,7 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 class DBChecks:
 
     @classmethod
-    def check_if_user_logged_in():
+    def check_if_user_logged_in(cls):
         if not (session.get("user_id") and session.get("user_id") > 0):
             print("No user logged in, cannot add custom user unit!")
             return False

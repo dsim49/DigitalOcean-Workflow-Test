@@ -33,6 +33,7 @@ try:
 
     with app.test_request_context():
         print("breakpoint")
+        register_user("fakeuser2")
         login_user("fakeuser2")
         add_custom_unit("custom_unit_1")
         add_pivot_items_units(2,1)
